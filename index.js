@@ -221,11 +221,12 @@ export default function setup(api) {
   }
 
   /** The nutrition colours used in this meal, named (the site's code). */
-  function legend(meal) {
+  // The id keeps it open when repronote rebuilds the home screen (every minute).
+  function legend(meal, cardId) {
     const cats = new Map();
     for (const [k] of COURSES) for (const d of meal?.[k] ?? []) if (safeColor(d?.couleur)) cats.set(String(d.categorie_nutritionnelle ?? ""), d.couleur);
     if (!cats.size) return null;
-    return h("details", { class: "cth-legend muted small" },
+    return h("details", { class: "cth-legend muted small", id: `cth-legend-${cardId}` },
       h("summary", {}, "Que veulent dire les couleurs ?"),
       h("ul", {}, [...cats].map(([name, color]) => h("li", {}, h("span", { class: "cth-dot", style: { background: color } }), name))));
   }
@@ -326,7 +327,7 @@ export default function setup(api) {
           h("p", { class: "cth-title" }, dayLabel(shown.day, now), keys.length === 1 && settings.meal === "both" ? ` · ${MEALS[keys[0]]}` : ""),
           mealSwitch(keys, meal, (m) => go(shown, m)),
           mealBlock(shown.meals[meal], settings),
-          settings.compact ? null : legend(shown.meals[meal]),
+          settings.compact ? null : legend(shown.meals[meal], ctx?.id ?? "x"),
           sourceLine(origin, entry.data, entry),
         ].filter(Boolean));
       };
